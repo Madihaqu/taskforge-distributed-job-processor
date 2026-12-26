@@ -14,7 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
+      - name: Verify required client config exists
+        run: |
+          if [ ! -f firebase-applet-config.json ]; then
+            echo "::error::Missing firebase-applet-config.json required by src/lib/firebase.ts and src/lib/firebase-admin.ts. Commit firebase-applet-config.json or provide it before building."
+            exit 1
+          fi
       - run: npm install --legacy-peer-deps
       - run: npm run lint
       - run: npm run build
@@ -32,4 +38,5 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - run: mvn test -B
+      - run: java -version && mvn -version
+      - run: mvn test -B --no-transfer-progress

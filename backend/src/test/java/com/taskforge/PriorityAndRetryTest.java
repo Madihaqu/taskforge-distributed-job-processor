@@ -27,10 +27,19 @@ class PriorityAndRetryTest {
         PriorityQueue<Job> pq = new PriorityQueue<>(new PriorityJobComparator());
         pq.addAll(List.of(low, normalNewer, high, normalOlder));
 
-        assertEquals("high", pq.poll().getName());
-        assertEquals("normal-older", pq.poll().getName());
-        assertEquals("normal-newer", pq.poll().getName());
-        assertEquals("low", pq.poll().getName());
+        Job first = pq.poll();
+        Job second = pq.poll();
+        Job third = pq.poll();
+        Job fourth = pq.poll();
+
+        assertNotNull(first);
+        assertNotNull(second);
+        assertNotNull(third);
+        assertNotNull(fourth);
+        assertEquals("high", first.getName());
+        assertEquals("normal-older", second.getName());
+        assertEquals("normal-newer", third.getName());
+        assertEquals("low", fourth.getName());
     }
 
     @Test

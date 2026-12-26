@@ -1,5 +1,6 @@
 package com.taskforge.controller;
 
+import com.taskforge.entity.AttemptStatus;
 import com.taskforge.entity.JobStatus;
 import com.taskforge.entity.WorkerState;
 import com.taskforge.repository.JobAttemptRepository;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -56,18 +58,18 @@ public class WorkerController {
 
     @GetMapping("/metrics")
     public Map<String, Object> metrics() {
-        return Map.of(
-                "totalJobs", jobRepository.count(),
-                "pendingJobs", jobRepository.countByStatus(JobStatus.PENDING),
-                "scheduledJobs", jobRepository.countByStatus(JobStatus.SCHEDULED),
-                "runningJobs", jobRepository.countByStatus(JobStatus.RUNNING),
-                "retryingJobs", jobRepository.countByStatus(JobStatus.RETRYING),
-                "succeededJobs", jobRepository.countByStatus(JobStatus.SUCCEEDED),
-                "failedJobs", jobRepository.countByStatus(JobStatus.FAILED),
-                "cancelledJobs", jobRepository.countByStatus(JobStatus.CANCELLED),
-                "dlqCount", jobRepository.countByInDeadLetterQueueTrue(),
-                "activeWorkers", workerRepository.countByStateIn(List.of(WorkerState.IDLE, WorkerState.BUSY)),
-                "leaseRecoveryCount", attemptRepository.countByStatus(com.taskforge.entity.AttemptStatus.LEASE_EXPIRED)
-        );
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("totalJobs", jobRepository.count());
+        payload.put("pendingJobs", jobRepository.countByStatus(JobStatus.PENDING));
+        payload.put("scheduledJobs", jobRepository.countByStatus(JobStatus.SCHEDULED));
+        payload.put("runningJobs", jobRepository.countByStatus(JobStatus.RUNNING));
+        payload.put("retryingJobs", jobRepository.countByStatus(JobStatus.RETRYING));
+        payload.put("succeededJobs", jobRepository.countByStatus(JobStatus.SUCCEEDED));
+        payload.put("failedJobs", jobRepository.countByStatus(JobStatus.FAILED));
+        payload.put("cancelledJobs", jobRepository.countByStatus(JobStatus.CANCELLED));
+        payload.put("dlqCount", jobRepository.countByInDeadLetterQueueTrue());
+        payload.put("activeWorkers", workerRepository.countByStateIn(List.of(WorkerState.IDLE, WorkerState.BUSY)));
+        payload.put("leaseRecoveryCount", attemptRepository.countByStatus(AttemptStatus.LEASE_EXPIRED));
+        return payload;
     }
 }

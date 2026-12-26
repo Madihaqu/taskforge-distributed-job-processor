@@ -71,11 +71,13 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
     /**
      * Fencing check ensures a stale worker cannot renew a lease it no longer owns.
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
             UPDATE Job j
             SET j.leaseExpiresAt = :newExpiry, j.updatedAt = :now
-            WHERE j.id = :jobId AND j.status = 'RUNNING' AND j.leaseOwner = :workerId
+            WHERE j.id = :jobId
+              AND j.status = com.taskforge.entity.JobStatus.RUNNING
+              AND j.leaseOwner = :workerId
             """)
     int renewLease(
             @Param("jobId") UUID jobId,

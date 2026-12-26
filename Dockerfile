@@ -3,7 +3,7 @@ FROM node:22-alpine AS frontend-builder
 WORKDIR /app/frontend
 COPY package.json bun.lock* ./
 RUN npm install --legacy-peer-deps
-COPY index.html tsconfig.json vite.config.ts ./
+COPY index.html tsconfig.json vite.config.ts firebase-applet-config.json ./
 COPY src ./src
 RUN npm run build
 
