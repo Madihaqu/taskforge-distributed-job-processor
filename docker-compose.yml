@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: taskforge-postgres
+    environment:
+      POSTGRES_DB: taskforge
+      POSTGRES_USER: taskforge
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-taskforge_local_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskforge -d taskforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  taskforge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taskforge-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      JDBC_DATABASE_URL: jdbc:postgresql://postgres:5432/taskforge
+      DB_USERNAME: taskforge
+      DB_PASSWORD: ${DB_PASSWORD:-taskforge_local_dev}
+      JWT_SECRET: ${JWT_SECRET:-replace-this-with-a-32-char-secret-key}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+      WORKER_ENABLED: "true"
+      WORKER_POOL_SIZE: "3"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

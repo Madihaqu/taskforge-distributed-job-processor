@@ -1,0 +1,6 @@
+{
+  "name": "TaskForge",
+  "description": "Fault-tolerant background job processing and scheduling platform with PostgreSQL atomic claiming, concurrent workers, automatic retries, idempotency, and lease recovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
