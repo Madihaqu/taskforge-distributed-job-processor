@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 @Component
-@ConditionalOnProperty(name = "taskforge.worker.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "taskforge.worker.enabled", havingValue = "true", matchIfMissing = false)
 public class WorkerEngine {
     private static final Logger log = LoggerFactory.getLogger(WorkerEngine.class);
 

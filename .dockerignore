@@ -1,0 +1,23 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.p12
+
+# Version control & documentation
+.git
+.github
+docs
+README.md
+
+# Build outputs & dependencies
+node_modules
+dist
+build
+coverage
+backend/target
+*.log
+.DS_Store

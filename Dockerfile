@@ -1,8 +1,8 @@
-# Stage 1: Build React + TypeScript frontend
-FROM node:22-alpine AS frontend-builder
+# Stage 1: Build React + TypeScript frontend (Node 24 matches @firebase engine requirements)
+FROM node:24-alpine AS frontend-builder
 WORKDIR /app/frontend
 COPY package.json bun.lock* ./
-RUN npm install --legacy-peer-deps
+RUN npm install --legacy-peer-deps --no-audit --no-fund
 COPY index.html tsconfig.json vite.config.ts firebase-applet-config.json ./
 COPY src ./src
 RUN npm run build
@@ -11,10 +11,10 @@ RUN npm run build
 FROM maven:3.9.9-eclipse-temurin-21 AS backend-builder
 WORKDIR /app/backend
 COPY backend/pom.xml ./
-RUN mvn dependency:go-offline -B
+RUN mvn dependency:go-offline -B --no-transfer-progress
 COPY backend/src ./src
 COPY --from=frontend-builder /app/frontend/dist ./src/main/resources/static
-RUN mvn package -DskipTests -B
+RUN mvn package -DskipTests -B --no-transfer-progress
 
 # Stage 3: Minimal production runtime image
 FROM eclipse-temurin:21-jre-alpine

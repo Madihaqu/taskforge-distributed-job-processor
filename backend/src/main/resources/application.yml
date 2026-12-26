@@ -27,6 +27,11 @@ spring:
     enabled: true
     baseline-on-migrate: true
     locations: classpath:db/migration
+    # Use a direct, non-pooled Neon endpoint for Flyway DDL & advisory locks when configured.
+    # Falls back to JDBC_DATABASE_URL / DB_USERNAME / DB_PASSWORD when FLYWAY_* vars are unset.
+    url: ${FLYWAY_JDBC_URL:${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5432/taskforge}}
+    user: ${FLYWAY_DB_USERNAME:${DB_USERNAME:taskforge}}
+    password: ${FLYWAY_DB_PASSWORD:${DB_PASSWORD:}}
 
 management:
   endpoints:
